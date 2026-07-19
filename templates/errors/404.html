@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}404 - Halaman Tidak Ditemukan{% endblock %}
+
+{% block content %}
+<section class="section-cream error-section">
+    <div class="container text-center">
+        <img src="{{ url_for('static', filename='img/paw.svg') }}" alt="" width="56" height="56" class="mb-3 opacity-50">
+        <h1 class="page-title">404</h1>
+        <p class="page-lead mb-4">Sepertinya kucing yang kamu cari sedang bersembunyi. Halaman tidak ditemukan.</p>
+        <a href="{{ url_for('main.home') }}" class="btn btn-cat-primary">Kembali ke Home</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <!-- Latar sinar hangat -->
+  <circle cx="200" cy="180" r="150" fill="#F4D9B4"/>
+  <circle cx="200" cy="180" r="110" fill="#FBF3E7"/>
+
+  <!-- Kucing duduk, gaya line-art satu warna -->
+  <g stroke="#4A2E1F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Badan -->
+    <path d="M130 320
+             C 120 260, 140 200, 200 195
+             C 260 200, 280 260, 270 320
+             Z" fill="#E8752C" fill-opacity="0.12"/>
+
+    <!-- Ekor melingkar -->
+    <path d="M268 300
+             C 320 300, 330 250, 300 220
+             C 280 200, 260 215, 265 235"/>
+
+    <!-- Kepala -->
+    <circle cx="200" cy="150" r="55" fill="#E8752C" fill-opacity="0.16"/>
+
+    <!-- Telinga -->
+    <path d="M160 115 L 150 70 L 190 105 Z"/>
+    <path d="M240 115 L 250 70 L 210 105 Z"/>
+
+    <!-- Wajah: mata (tertutup santai, garis lengkung) -->
+    <path d="M178 150 Q 185 145 192 150"/>
+    <path d="M208 150 Q 215 145 222 150"/>
+
+    <!-- Hidung -->
+    <path d="M197 163 L 203 163 L 200 168 Z" fill="#4A2E1F"/>
+
+    <!-- Kumis kanan -->
+    <path d="M215 168 L 250 162"/>
+    <path d="M215 174 L 250 178"/>
+
+    <!-- Kumis kiri -->
+    <path d="M185 168 L 150 162"/>
+    <path d="M185 174 L 150 178"/>
+
+    <!-- Kaki depan terlipat -->
+    <path d="M175 300 C 175 285, 190 280, 200 285"/>
+    <path d="M225 300 C 225 285, 210 280, 200 285"/>
+  </g>
+</svg>

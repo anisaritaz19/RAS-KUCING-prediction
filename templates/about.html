@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <p class="eyebrow">About</p>
+        <h1 class="page-title">Tentang Proyek Ini</h1>
+    </div>
+</section>
+
+<section class="section-cream">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="cat-card p-4 p-md-5">
+                    <h5 class="card-title-cat">Latar Belakang</h5>
+                    <p class="section-text">
+                        <strong>CatBreedAI</strong> adalah Capstone Project untuk mata kuliah Kecerdasan Buatan
+                        dengan judul <em>"Implementasi dan Analisis Perbandingan Transfer Learning MobileNetV2
+                        dan EfficientNetB0 untuk Klasifikasi Ras Kucing Berbasis Web Menggunakan Flask."</em>
+                        Proyek ini disusun untuk mendemonstrasikan penerapan transfer learning secara end-to-end:
+                        mulai dari pengumpulan data, preprocessing, training dua arsitektur berbeda, evaluasi
+                        yang adil dan terukur, hingga penyajian hasil dalam aplikasi web yang mudah digunakan.
+                    </p>
+
+                    <h5 class="card-title-cat mt-4">Tujuan Pembelajaran</h5>
+                    <ul class="section-text">
+                        <li>Memahami konsep transfer learning dan fine-tuning pada Convolutional Neural Network.</li>
+                        <li>Membandingkan efisiensi dan akurasi dua arsitektur populer secara objektif.</li>
+                        <li>Menerapkan praktik evaluasi model yang komprehensif (bukan hanya akurasi).</li>
+                        <li>Membangun aplikasi web full-stack yang siap pakai dan siap deploy.</li>
+                    </ul>
+
+                    <h5 class="card-title-cat mt-4">Teknologi yang Digunakan</h5>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="breed-chip">Python</span>
+                        <span class="breed-chip">TensorFlow / Keras</span>
+                        <span class="breed-chip">Flask</span>
+                        <span class="breed-chip">Bootstrap 5</span>
+                        <span class="breed-chip">Chart.js</span>
+                        <span class="breed-chip">scikit-learn</span>
+                        <span class="breed-chip">Kagglehub</span>
+                        <span class="breed-chip">Railway</span>
+                    </div>
+
+                    <h5 class="card-title-cat mt-4">Dataset</h5>
+                    <p class="section-text mb-0">
+                        Gano Cat Breed Image Collection (Kaggle), digunakan sepenuhnya untuk keperluan
+                        akademik dan non-komersial.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Predict{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <p class="eyebrow">Predict</p>
+        <h1 class="page-title">Unggah Foto, Temukan Rasnya</h1>
+        <p class="page-lead">Gunakan foto yang jelas dan fokus pada wajah/tubuh kucing untuk hasil terbaik.</p>
+    </div>
+</section>
+
+<section class="section-cream">
+    <div class="container">
+
+        {% if not models_ready %}
+        <div class="alert alert-warning cat-alert" role="alert">
+            <strong>Model belum tersedia.</strong> Jalankan <code>python train.py</code> terlebih dahulu
+            di terminal untuk mengunduh dataset dan melatih model sebelum menggunakan fitur ini.
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert alert-danger cat-alert" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <div class="row gy-4">
+            <div class="col-lg-5">
+                <div class="cat-card p-4">
+                    <h5 class="card-title-cat mb-3">Unggah Gambar</h5>
+                    <form method="POST" enctype="multipart/form-data" id="predictForm">
+                        <div class="mb-3">
+                            <label for="cat_image" class="form-label">Pilih foto kucing (JPG, PNG, WEBP)</label>
+                            <input class="form-control" type="file" id="cat_image" name="cat_image" accept=".jpg,.jpeg,.png,.webp" required>
+                        </div>
+
+                        <div class="mb-3 text-center">
+                            <img id="imagePreview" class="preview-img d-none" alt="Preview gambar kucing yang dipilih">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label d-block">Pilih Model</label>
+                            <div class="btn-group w-100" role="group" aria-label="Pilihan model">
+                                <input type="radio" class="btn-check" name="model_choice" id="modelBest" value="best" checked>
+                                <label class="btn btn-cat-choice" for="modelBest">Terbaik</label>
+
+                                <input type="radio" class="btn-check" name="model_choice" id="modelMobilenet" value="mobilenetv2">
+                                <label class="btn btn-cat-choice" for="modelMobilenet">MobileNetV2</label>
+
+                                <input type="radio" class="btn-check" name="model_choice" id="modelEfficientnet" value="efficientnetb0">
+                                <label class="btn btn-cat-choice" for="modelEfficientnet">EfficientNetB0</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-cat-primary w-100" {{ 'disabled' if not models_ready }}>
+                            Prediksi Ras Kucing
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                {% if result %}
+                <div class="cat-card p-4 result-card">
+                    <h5 class="card-title-cat mb-3">Hasil Prediksi</h5>
+                    <div class="row gy-3 align-items-center">
+                        <div class="col-md-5 text-center">
+                            <img src="{{ result.image_url }}" alt="Gambar kucing yang diunggah" class="result-img">
+                        </div>
+                        <div class="col-md-7">
+                            <p class="result-label mb-1">Ras Terprediksi</p>
+                            <h3 class="result-breed">{{ result.predicted_breed }}</h3>
+
+                            <div class="confidence-wrap mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span class="result-label">Confidence Score</span>
+                                    <span class="confidence-value">{{ result.confidence }}%</span>
+                                </div>
+                                <div class="progress cat-progress">
+                                    <div class="progress-bar" role="progressbar" style="width: {{ result.confidence }}%;" aria-valuenow="{{ result.confidence }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+
+                            <p class="result-label mb-2">Model digunakan: <strong>{{ result.model_used }}</strong></p>
+
+                            <p class="result-label mb-1">Top-3 Kandidat</p>
+                            <ul class="top3-list list-unstyled">
+                                {% for item in result.top3 %}
+                                <li>
+                                    <span class="paw-bullet"></span>
+                                    {{ item.breed }} — {{ "%.2f"|format(item.confidence) }}%
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="cat-card p-4 empty-state text-center">
+                    <img src="{{ url_for('static', filename='img/paw.svg') }}" alt="" width="48" height="48" class="mb-3 opacity-50">
+                    <h6>Belum ada hasil prediksi</h6>
+                    <p class="text-muted mb-0">Unggah foto kucing di panel sebelah kiri untuk melihat hasilnya di sini.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if class_names %}
+        <div class="mt-5">
+            <p class="footer-title">Ras yang Dikenali Model ({{ class_names|length }})</p>
+            <div class="d-flex flex-wrap gap-2">
+                {% for name in class_names %}
+                <span class="breed-chip">{{ name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endblock %}

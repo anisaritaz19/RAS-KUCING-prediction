@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Documentation{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <p class="eyebrow">Documentation</p>
+        <h1 class="page-title">Metodologi & Cara Penggunaan</h1>
+        <p class="page-lead">Penjelasan lengkap alur teknis proyek, dari dataset hingga evaluasi model.</p>
+    </div>
+</section>
+
+<section class="section-cream">
+    <div class="container">
+        <div class="row gy-4">
+            <div class="col-lg-3">
+                <div class="doc-nav">
+                    <a href="#dataset">1. Dataset</a>
+                    <a href="#preprocessing">2. Preprocessing &amp; Augmentasi</a>
+                    <a href="#arsitektur">3. Arsitektur Model</a>
+                    <a href="#training">4. Strategi Training</a>
+                    <a href="#evaluasi">5. Metrik Evaluasi</a>
+                    <a href="#cara-pakai">6. Cara Menjalankan</a>
+                    <a href="#deploy">7. Deploy ke Railway</a>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="doc-block" id="dataset">
+                    <h4>1. Dataset</h4>
+                    <p>Dataset yang digunakan adalah <strong>Gano Cat Breed Image Collection</strong> dari Kaggle,
+                    diunduh otomatis menggunakan pustaka <code>kagglehub</code> sehingga tidak perlu diunduh manual:</p>
+                    <pre class="code-block"><code>import kagglehub
+
+path = kagglehub.dataset_download(
+    "shawngano/gano-cat-breed-image-collection"
+)</code></pre>
+                    <p>Setiap ras kucing disimpan dalam satu folder terpisah (image classification by folder),
+                    yang secara otomatis dikenali oleh <code>image_dataset_from_directory</code> Keras.</p>
+                </div>
+
+                <div class="doc-block" id="preprocessing">
+                    <h4>2. Preprocessing &amp; Augmentasi</h4>
+                    <p>Gambar diseragamkan ke ukuran <strong>224×224 piksel</strong>. Augmentasi diterapkan hanya
+                    pada data training menggunakan layer Keras berikut:</p>
+                    <ul>
+                        <li>Random Horizontal Flip</li>
+                        <li>Random Rotation (±15%)</li>
+                        <li>Random Zoom (±15%)</li>
+                        <li>Random Contrast (±10%)</li>
+                    </ul>
+                    <p>Normalisasi piksel dilakukan sesuai kebutuhan masing-masing arsitektur
+                    (<code>preprocess_input</code> MobileNetV2 dan EfficientNet) dan disematkan langsung
+                    di dalam graph model agar konsisten saat training maupun inference.</p>
+                </div>
+
+                <div class="doc-block" id="arsitektur">
+                    <h4>3. Arsitektur Model</h4>
+                    <p>Kedua model menggunakan pendekatan <strong>transfer learning</strong> dengan bobot
+                    pre-trained ImageNet, ditambah classifier head kustom:</p>
+                    <pre class="code-block"><code>GlobalAveragePooling2D()
+Dropout(0.3)
+Dense(128, activation='relu')
+Dropout(0.2)
+Dense(num_classes, activation='softmax')</code></pre>
+                    <p>Base model yang dibandingkan:</p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="doc-mini-card">
+                                <strong>MobileNetV2</strong>
+                                <p class="mb-0 small">Ringan dan efisien, cocok untuk inference cepat di perangkat terbatas.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="doc-mini-card">
+                                <strong>EfficientNetB0</strong>
+                                <p class="mb-0 small">Menyeimbangkan depth, width, dan resolution secara sistematis (compound scaling).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="doc-block" id="training">
+                    <h4>4. Strategi Training (Two-Phase)</h4>
+                    <p>Training dilakukan dua fase agar transfer learning lebih stabil:</p>
+                    <ol>
+                        <li><strong>Fase Head Training</strong> — base model dibekukan (frozen), hanya classifier
+                        head yang dilatih dengan learning rate 1e-3.</li>
+                        <li><strong>Fase Fine-Tuning</strong> — sejumlah layer teratas base model dibuka kembali
+                        dan dilatih ulang dengan learning rate kecil (1e-5) agar fitur pre-trained tidak rusak.</li>
+                    </ol>
+                    <p><code>EarlyStopping</code> dan <code>ReduceLROnPlateau</code> digunakan untuk mencegah overfitting.</p>
+                </div>
+
+                <div class="doc-block" id="evaluasi">
+                    <h4>5. Metrik Evaluasi</h4>
+                    <p>Setiap model dievaluasi pada test set yang sama menggunakan tujuh metrik:</p>
+                    <div class="row row-cols-2 row-cols-md-4 g-2 mb-2">
+                        <div class="col"><span class="metric-pill">Accuracy</span></div>
+                        <div class="col"><span class="metric-pill">Precision</span></div>
+                        <div class="col"><span class="metric-pill">Recall</span></div>
+                        <div class="col"><span class="metric-pill">F1-Score</span></div>
+                        <div class="col"><span class="metric-pill">Confusion Matrix</span></div>
+                        <div class="col"><span class="metric-pill">Classification Report</span></div>
+                        <div class="col"><span class="metric-pill">Training Time</span></div>
+                        <div class="col"><span class="metric-pill">Inference Time</span></div>
+                    </div>
+                    <p>Model dengan F1-Score (weighted) tertinggi otomatis dipilih sebagai <code>best_model.keras</code>
+                    yang digunakan pada halaman Predict secara default.</p>
+                </div>
+
+                <div class="doc-block" id="cara-pakai">
+                    <h4>6. Cara Menjalankan di Lokal</h4>
+                    <pre class="code-block"><code># 1. Buat virtual environment & install dependencies
+pip install -r requirements.txt
+
+# 2. (Opsional) siapkan kredensial Kaggle
+#    letakkan kaggle.json di ~/.kaggle/kaggle.json
+#    atau set env KAGGLE_USERNAME & KAGGLE_KEY
+
+# 3. Latih kedua model (mengunduh dataset otomatis)
+python train.py
+
+# 4. (Opsional) generate ulang grafik perbandingan
+python compare.py
+
+# 5. Jalankan aplikasi web
+python app.py</code></pre>
+                </div>
+
+                <div class="doc-block" id="deploy">
+                    <h4>7. Deploy ke Railway</h4>
+                    <ol>
+                        <li>Push seluruh folder proyek ini ke repository GitHub.</li>
+                        <li>Buat project baru di Railway dan hubungkan ke repository tersebut.</li>
+                        <li>Railway otomatis membaca <code>runtime.txt</code> (versi Python) dan <code>Procfile</code>
+                        (perintah <code>gunicorn app:app</code>) untuk menjalankan aplikasi.</li>
+                        <li>Pastikan folder <code>models/</code> (berisi <code>best_model.keras</code>) sudah ikut
+                        ter-commit, karena training model sebaiknya dilakukan di lokal terlebih dahulu.</li>
+                        <li>Set environment variable <code>SECRET_KEY</code> pada dashboard Railway untuk keamanan produksi.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

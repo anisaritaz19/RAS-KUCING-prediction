@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CatBreedAI{% endblock %} — Klasifikasi Ras Kucing</title>
+    <meta name="description" content="CatBreedAI — Klasifikasi ras kucing berbasis web menggunakan Transfer Learning MobileNetV2 & EfficientNetB0.">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons (hanya ikon umum, tanpa ikon robot/chip/AI) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <!-- Google Fonts: Fraunces (display) + Work Sans (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg cat-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand cat-brand" href="{{ url_for('main.home') }}">
+                <img src="{{ url_for('static', filename='img/paw.svg') }}" alt="" class="brand-paw" width="26" height="26">
+                CatBreed<span class="brand-accent">AI</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-label="Buka menu navigasi">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav ms-auto gap-lg-2">
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'main.home' }}" href="{{ url_for('main.home') }}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'predict.predict' }}" href="{{ url_for('predict.predict') }}">Predict</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'compare.comparison' }}" href="{{ url_for('compare.comparison') }}">Comparison</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'main.documentation' }}" href="{{ url_for('main.documentation') }}">Documentation</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'main.about' }}" href="{{ url_for('main.about') }}">About</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == 'main.contact' }}" href="{{ url_for('main.contact') }}">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' }} alert-dismissible fade show cat-alert" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="cat-footer">
+        <div class="whisker-divider" aria-hidden="true">
+            <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+                <path d="M0,20 C300,0 900,40 1200,20" fill="none" stroke-width="1.5"/>
+            </svg>
+        </div>
+        <div class="container py-4">
+            <div class="row gy-3">
+                <div class="col-md-4">
+                    <h6 class="footer-title">CatBreed<span class="brand-accent">AI</span></h6>
+                    <p class="footer-text">Capstone Project Mata Kuliah Kecerdasan Buatan — Implementasi &amp; Analisis Perbandingan Transfer Learning MobileNetV2 dan EfficientNetB0 untuk Klasifikasi Ras Kucing.</p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="footer-title">Navigasi</h6>
+                    <ul class="footer-links list-unstyled">
+                        <li><a href="{{ url_for('main.home') }}">Home</a></li>
+                        <li><a href="{{ url_for('predict.predict') }}">Predict</a></li>
+                        <li><a href="{{ url_for('compare.comparison') }}">Comparison</a></li>
+                        <li><a href="{{ url_for('main.documentation') }}">Documentation</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="footer-title">Tentang Proyek</h6>
+                    <ul class="footer-links list-unstyled">
+                        <li><a href="{{ url_for('main.about') }}">About</a></li>
+                        <li><a href="{{ url_for('main.contact') }}">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="footer-hr">
+            <p class="footer-copy mb-0">&copy; 2026 CatBreedAI. Dibangun untuk keperluan akademik.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Comparison{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container text-center">
+        <p class="eyebrow">Comparison</p>
+        <h1 class="page-title">MobileNetV2 vs EfficientNetB0</h1>
+        <p class="page-lead">Dashboard evaluasi lengkap dari kedua model transfer learning.</p>
+    </div>
+</section>
+
+<section class="section-cream">
+    <div class="container">
+
+        {% if not data_available %}
+        <div class="alert alert-warning cat-alert" role="alert">
+            <strong>Belum ada hasil evaluasi.</strong> Jalankan <code>python train.py</code> terlebih dahulu
+            agar data perbandingan (accuracy, precision, recall, f1-score, dsb) tersedia untuk ditampilkan di sini.
+        </div>
+        {% else %}
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="model-summary-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title-cat mb-1">MobileNetV2</h5>
+                        {% if data.best_model == 'mobilenetv2' %}<span class="best-badge">Model Terbaik</span>{% endif %}
+                    </div>
+                    <div class="row text-center mt-3 gy-3">
+                        <div class="col-6 col-md-3"><span class="mini-metric">{{ "%.2f"|format(data.mobilenetv2.accuracy * 100) }}%</span><span class="mini-label">Accuracy</span></div>
+                        <div class="col-6 col-md-3"><span class="mini-metric">{{ "%.2f"|format(data.mobilenetv2.precision * 100) }}%</span><span class="mini-label">Precision</span></div>
+                        <div class="col-6 col-md-3"><span class="mini-metric">{{ "%.2f"|format(data.mobilenetv2.recall * 100) }}%</span><span class="mini-label">Recall</span></div>
+                        <div class="col-6 col-md-3"><span class="mini-metric">{{ "%.2f"|format(data.mobilenetv2.f1_score * 100) }}%</span><span class="mini-label">F1-Score</span></div>
+                    </div>
+                    <hr class="footer-hr">
+                    <div class="d-flex justify-content-between small-meta">
+                        <span>Training: {{ "%.1f"|format(data.mobilenetv2.training_time_seconds) }}s</span>
+                        <span>Inference: {{ "%.2f"|format(data.mobilenetv2.avg_inference_time_ms) }}ms/img</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="model-summary-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title-cat mb-1">EfficientNetB0</h5>
+                        {% if data.best_model == 'efficientnetb0' %}<span class="best-badge">Model Terbaik</span>{% endif %}
+                    </div>
+                    <div class="row text-center mt-3 gy-3">
+                        <div class="col-6 col-md-3"><span class="mini-metric">{{ "%.2f"|format(data.efficientnetb0.accuracy * 100) }}%</span><span class="mini-label">Accuracy</span></div>
+                        <div class="col-6 col-md-3"><span class="mini-metric">{{ "%.2f"|format(data.efficientnetb0.precision * 100) }}%</span><span class="mini-label">Precision</span></div>
+                        <div class="col-6 col-md-3"><span class="mini-metric">{{ "%.2f"|format(data.efficientnetb0.recall * 100) }}%</span><span class="mini-label">Recall</span></div>
+                        <div class="col-6 col-md-3"><span class="mini-metric">{{ "%.2f"|format(data.efficientnetb0.f1_score * 100) }}%</span><span class="mini-label">F1-Score</span></div>
+                    </div>
+                    <hr class="footer-hr">
+                    <div class="d-flex justify-content-between small-meta">
+                        <span>Training: {{ "%.1f"|format(data.efficientnetb0.training_time_seconds) }}s</span>
+                        <span>Inference: {{ "%.2f"|format(data.efficientnetb0.avg_inference_time_ms) }}ms/img</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="cat-card p-4">
+                    <h6 class="card-title-cat mb-3">Perbandingan Metrik Evaluasi</h6>
+                    <canvas id="metricChart" height="260"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="cat-card p-4">
+                    <h6 class="card-title-cat mb-3">Waktu Training vs Inference</h6>
+                    <canvas id="timeChart" height="260"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-1">
+            <div class="col-lg-6">
+                <div class="cat-card p-4">
+                    <h6 class="card-title-cat mb-3">Confusion Matrix — MobileNetV2</h6>
+                    <canvas id="cmChartMobilenet"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="cat-card p-4">
+                    <h6 class="card-title-cat mb-3">Confusion Matrix — EfficientNetB0</h6>
+                    <canvas id="cmChartEfficientnet"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="cat-card p-4 mt-4">
+            <h6 class="card-title-cat mb-3">Classification Report Lengkap</h6>
+            <div class="table-responsive">
+                <table class="table cat-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Ras</th>
+                            <th>Precision (MobileNetV2)</th>
+                            <th>Recall (MobileNetV2)</th>
+                            <th>F1 (MobileNetV2)</th>
+                            <th>Precision (EfficientNetB0)</th>
+                            <th>Recall (EfficientNetB0)</th>
+                            <th>F1 (EfficientNetB0)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for breed in data.mobilenetv2.class_names %}
+                        <tr>
+                            <td>{{ breed }}</td>
+                            <td>{{ "%.2f"|format(data.mobilenetv2.classification_report[breed]['precision'] * 100) }}%</td>
+                            <td>{{ "%.2f"|format(data.mobilenetv2.classification_report[breed]['recall'] * 100) }}%</td>
+                            <td>{{ "%.2f"|format(data.mobilenetv2.classification_report[breed]['f1-score'] * 100) }}%</td>
+                            <td>{{ "%.2f"|format(data.efficientnetb0.classification_report[breed]['precision'] * 100) }}%</td>
+                            <td>{{ "%.2f"|format(data.efficientnetb0.classification_report[breed]['recall'] * 100) }}%</td>
+                            <td>{{ "%.2f"|format(data.efficientnetb0.classification_report[breed]['f1-score'] * 100) }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script id="comparisonData" type="application/json">
+            {{ data | tojson }}
+        </script>
+
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/comparison.js') }}"></script>
+{% endblock %}

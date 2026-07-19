@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-6">
+                <p class="eyebrow">Capstone Project · Kecerdasan Buatan</p>
+                <h1 class="hero-title">Kenali ras kucingmu<br>hanya dari satu foto.</h1>
+                <p class="hero-lead">
+                    CatBreedAI membandingkan dua arsitektur transfer learning —
+                    <strong>MobileNetV2</strong> dan <strong>EfficientNetB0</strong> — untuk
+                    mengenali ras kucing dari gambar yang kamu unggah, lengkap dengan
+                    skor keyakinan dan analisis performa kedua model.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{{ url_for('predict.predict') }}" class="btn btn-cat-primary btn-lg">
+                        Coba Prediksi Sekarang
+                    </a>
+                    <a href="{{ url_for('compare.comparison') }}" class="btn btn-cat-outline btn-lg">
+                        Lihat Perbandingan Model
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <img src="{{ url_for('static', filename='img/cat-hero.svg') }}" alt="Ilustrasi kucing bergaya garis duduk santai di jendela" class="hero-illustration">
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="whisker-divider" aria-hidden="true">
+    <svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0,20 C300,40 900,0 1200,20" fill="none" stroke-width="1.5"/></svg>
+</div>
+
+<section class="section-warm">
+    <div class="container">
+        <div class="row justify-content-center text-center mb-5">
+            <div class="col-lg-7">
+                <p class="eyebrow">Alur Kerja</p>
+                <h2 class="section-title">Dari foto sampai nama ras, dalam hitungan detik</h2>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-card">
+                    <span class="step-mark">Unggah</span>
+                    <h5>1. Unggah Foto Kucing</h5>
+                    <p>Pilih foto kucing peliharaanmu atau kucing mana pun yang ingin kamu kenali rasnya.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <span class="step-mark">Analisis</span>
+                    <h5>2. Model Menganalisis</h5>
+                    <p>Model transfer learning pilihan (MobileNetV2/EfficientNetB0) mengekstrak fitur visual foto.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <span class="step-mark">Hasil</span>
+                    <h5>3. Terima Hasilnya</h5>
+                    <p>Dapatkan nama ras, skor keyakinan (confidence), dan tiga kandidat ras teratas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-cream">
+    <div class="container">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-6">
+                <p class="eyebrow">Riset di Balik Layar</p>
+                <h2 class="section-title">Dua model, satu tujuan: akurasi terbaik</h2>
+                <p class="section-text">
+                    Proyek ini tidak hanya membangun satu classifier, tetapi juga
+                    membandingkan dua arsitektur transfer learning secara berdampingan.
+                    Setiap model dievaluasi dengan metrik yang sama — accuracy,
+                    precision, recall, F1-score, confusion matrix, waktu training, dan
+                    waktu inference — supaya hasilnya adil dan bisa dipertanggungjawabkan
+                    secara akademik.
+                </p>
+                <a href="{{ url_for('main.documentation') }}" class="btn btn-cat-outline">
+                    Baca Metodologi Lengkap
+                </a>
+            </div>
+            <div class="col-lg-6">
+                <div class="fact-grid">
+                    <div class="fact-card">
+                        <span class="fact-number">2</span>
+                        <span class="fact-label">Arsitektur Transfer Learning</span>
+                    </div>
+                    <div class="fact-card">
+                        <span class="fact-number">7</span>
+                        <span class="fact-label">Metrik Evaluasi</span>
+                    </div>
+                    <div class="fact-card">
+                        <span class="fact-number">100%</span>
+                        <span class="fact-label">Dataset Diunduh Otomatis</span>
+                    </div>
+                    <div class="fact-card">
+                        <span class="fact-number">1</span>
+                        <span class="fact-label">Klik untuk Deploy ke Railway</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
